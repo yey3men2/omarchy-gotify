@@ -3,12 +3,17 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Panel {
   id: root
   moduleName: "yey3men2.gotify"
   manageIpc: false
+
+  readonly property color themeForeground: root.bar?.barForeground ?? root.bar?.foreground ?? Commons.Color.foreground
+  readonly property color themeBackground: root.bar?.background ?? Commons.Color.background
+  readonly property color themeUrgent: root.bar?.urgent ?? Commons.Color.urgent
 
   readonly property string home: Quickshell.env("HOME")
   readonly property string helper: home + "/.config/omarchy/plugins/yey3men2.gotify/bin/gotify-bridge"
@@ -107,7 +112,7 @@ Panel {
 
   function priorityColor(priority) {
     var value = Number(priority || 0)
-    if (value >= 8) return root.bar ? root.bar.urgent : Color.urgent
+    if (value >= 8) return root.themeUrgent
     if (value >= 4) return "#f59e0b"
     return Qt.rgba(1, 1, 1, 0.10)
   }
@@ -355,7 +360,7 @@ Panel {
       anchors.topMargin: -1
       text: root.unread > 99 ? "99+" : String(root.unread)
       textFormat: Text.PlainText
-      color: root.bar ? root.bar.urgent : Color.urgent
+      color: root.themeUrgent
       font.family: root.bar ? root.bar.fontFamily : Style.font.family
       font.bold: true
       font.pixelSize: root.unread > 9 ? 8 : 10
@@ -370,9 +375,9 @@ Panel {
       width: 6
       height: 6
       radius: 3
-      color: root.online ? "#4ade80" : (root.bar ? root.bar.urgent : Color.urgent)
+      color: root.online ? "#4ade80" : (root.themeUrgent)
       border.width: 1
-      border.color: root.bar ? root.bar.background : Color.background
+      border.color: root.themeBackground
     }
   }
 
@@ -424,9 +429,9 @@ Panel {
             height: 9
             radius: 5
             color: !root.configured ? "#888888"
-              : (root.online ? "#4ade80" : (root.bar ? root.bar.urgent : Color.urgent))
+              : (root.online ? "#4ade80" : (root.themeUrgent))
             border.width: 1
-            border.color: root.bar ? root.bar.background : Color.background
+            border.color: root.themeBackground
           }
 
           Column {
@@ -440,7 +445,7 @@ Panel {
             Text {
               width: parent.width
               text: "Gotify"
-              color: root.bar ? root.bar.foreground : Color.foreground
+              color: root.themeForeground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.title
               font.bold: true
@@ -450,7 +455,7 @@ Panel {
               text: (root.online ? "CONNECTED" : "OFFLINE") + "  ·  "
                 + root.visibleMessages.length + " OF " + root.messages.length + " MESSAGES"
               textFormat: Text.PlainText
-              color: root.bar ? root.bar.foreground : Color.foreground
+              color: root.themeForeground
               opacity: 0.65
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.caption
@@ -464,7 +469,7 @@ Panel {
             iconText: "󰒓"
             iconSize: Style.font.icon
             bordered: false
-            foreground: root.bar ? root.bar.foreground : Color.foreground
+            foreground: root.themeForeground
             tooltipText: "Gotify settings"
             onClicked: {
               if (root.settingsOpen) root.cancelSettings()
@@ -480,14 +485,14 @@ Panel {
 
           PanelSectionHeader {
             text: "CONNECTION"
-            foreground: root.bar ? root.bar.foreground : Color.foreground
+            foreground: root.themeForeground
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           }
 
           Text {
             width: parent.width
             text: "Server URL"
-            color: root.bar ? root.bar.foreground : Color.foreground
+            color: root.themeForeground
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -496,13 +501,13 @@ Panel {
             width: parent.width
             placeholderText: "https://gotify.example.com"
             enabled: !root.savingSettings
-            foreground: root.bar ? root.bar.foreground : Color.foreground
+            foreground: root.themeForeground
           }
 
           Text {
             width: parent.width
             text: "Client token"
-            color: root.bar ? root.bar.foreground : Color.foreground
+            color: root.themeForeground
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -512,7 +517,7 @@ Panel {
             password: true
             placeholderText: root.configured ? "Leave blank to keep current token" : "Enter client token"
             enabled: !root.savingSettings
-            foreground: root.bar ? root.bar.foreground : Color.foreground
+            foreground: root.themeForeground
             Keys.onReturnPressed: root.saveSettings()
           }
 
@@ -522,8 +527,8 @@ Panel {
             label: "Connection indicator"
             description: "Show the green or red status dot on the bar icon."
             checked: true
-            foreground: root.bar ? root.bar.foreground : Color.foreground
-            accent: Color.accent
+            foreground: root.themeForeground
+            accent: Commons.Color.accent
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             onClicked: {
               checked = !checked
@@ -538,8 +543,8 @@ Panel {
             label: "Unread notification badge"
             description: "Show the unread-message count on the bar icon."
             checked: true
-            foreground: root.bar ? root.bar.foreground : Color.foreground
-            accent: Color.accent
+            foreground: root.themeForeground
+            accent: Commons.Color.accent
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             onClicked: {
               checked = !checked
@@ -550,7 +555,7 @@ Panel {
 
           PanelSectionHeader {
             text: "NOTIFICATIONS"
-            foreground: root.bar ? root.bar.foreground : Color.foreground
+            foreground: root.themeForeground
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           }
 
@@ -560,8 +565,8 @@ Panel {
             label: "Desktop notifications"
             description: "Show Gotify messages as desktop notifications. History and unread counts continue when disabled."
             checked: true
-            foreground: root.bar ? root.bar.foreground : Color.foreground
-            accent: Color.accent
+            foreground: root.themeForeground
+            accent: Commons.Color.accent
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             onClicked: {
               checked = !checked
@@ -577,8 +582,8 @@ Panel {
             description: "After sleep or a long connection gap, show one summary instead of replaying every message."
             checked: true
             enabled: notificationsToggle.checked
-            foreground: root.bar ? root.bar.foreground : Color.foreground
-            accent: Color.accent
+            foreground: root.themeForeground
+            accent: Commons.Color.accent
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             onClicked: {
               checked = !checked
@@ -590,7 +595,7 @@ Panel {
           Text {
             width: parent.width
             text: "Maximum notifications after a connection gap (1–20)"
-            color: root.bar ? root.bar.foreground : Color.foreground
+            color: root.themeForeground
             opacity: notificationsToggle.checked && catchUpToggle.checked ? 1.0 : 0.5
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
@@ -602,7 +607,7 @@ Panel {
             enabled: notificationsToggle.checked && catchUpToggle.checked
             inputMethodHints: Qt.ImhDigitsOnly
             validator: IntValidator { bottom: 1; top: 20 }
-            foreground: root.bar ? root.bar.foreground : Color.foreground
+            foreground: root.themeForeground
             onEditingFinished: {
               if (acceptableInput) {
                 root.maxIndividualNotifications = Number(text)
@@ -618,7 +623,7 @@ Panel {
             value: "100"
             options: root.fetchLimitOptions
             placeholderText: "Select history size…"
-            foreground: root.bar ? root.bar.foreground : Color.foreground
+            foreground: root.themeForeground
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
             onChanged: function(value) {
               root.messageFetchLimit = Number(value)
@@ -633,8 +638,8 @@ Panel {
             text: root.settingsNotice
             textFormat: Text.PlainText
             color: root.settingsNotice.indexOf("successfully") !== -1
-              ? (root.bar ? root.bar.foreground : Color.foreground)
-              : (root.bar ? root.bar.urgent : Color.urgent)
+              ? (root.themeForeground)
+              : (root.themeUrgent)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
             wrapMode: Text.WordWrap
@@ -649,14 +654,14 @@ Panel {
               iconText: "󰄬"
               bordered: true
               enabled: !root.savingSettings
-              foreground: root.bar ? root.bar.foreground : Color.foreground
+              foreground: root.themeForeground
               onClicked: root.saveSettings()
             }
             Button {
               text: "Cancel"
               bordered: true
               enabled: !root.savingSettings
-              foreground: root.bar ? root.bar.foreground : Color.foreground
+              foreground: root.themeForeground
               onClicked: root.cancelSettings()
             }
           }
@@ -664,7 +669,7 @@ Panel {
           Text {
             width: parent.width
             text: "The client token is stored locally with owner-only permissions and is never placed in the process command line."
-            color: root.bar ? root.bar.foreground : Color.foreground
+            color: root.themeForeground
             opacity: 0.55
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
@@ -680,7 +685,7 @@ Panel {
           options: root.appFilterOptions
           placeholderText: "Search applications…"
           emptyText: "No matching applications"
-          foreground: root.bar ? root.bar.foreground : Color.foreground
+          foreground: root.themeForeground
           fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           onChanged: function(value) { root.selectedAppId = parseInt(value, 10) || 0 }
         }
@@ -690,7 +695,7 @@ Panel {
           width: parent.width
           text: root.loadError
           textFormat: Text.PlainText
-          color: root.bar ? root.bar.urgent : Color.urgent
+          color: root.themeUrgent
           wrapMode: Text.WordWrap
         }
 
@@ -700,7 +705,7 @@ Panel {
           text: !root.configured ? "Use the gear to configure Gotify."
             : (root.selectedAppId === 0 ? "No Gotify messages yet." : "No recent messages from this application.")
           textFormat: Text.PlainText
-          color: root.bar ? root.bar.foreground : Color.foreground
+          color: root.themeForeground
           opacity: 0.7
           horizontalAlignment: Text.AlignHCenter
           wrapMode: Text.WordWrap
@@ -760,7 +765,7 @@ Panel {
                   width: parent.width
                   text: String(modelData.title || "Gotify")
                   textFormat: Text.PlainText
-                  color: root.bar ? root.bar.foreground : Color.foreground
+                  color: root.themeForeground
                   font.family: root.bar ? root.bar.fontFamily : Style.font.family
                   font.pixelSize: Style.font.body
                   font.bold: true
@@ -771,7 +776,7 @@ Panel {
                   width: parent.width
                   text: root.cleanMarkdown(modelData.message)
                   textFormat: Text.PlainText
-                  color: root.bar ? root.bar.foreground : Color.foreground
+                  color: root.themeForeground
                   opacity: 0.82
                   font.family: root.bar ? root.bar.fontFamily : Style.font.family
                   font.pixelSize: Style.font.bodySmall
@@ -783,7 +788,7 @@ Panel {
                   width: parent.width
                   text: String(modelData.appName || "Gotify") + "  ·  " + root.relativeTime(modelData.date)
                   textFormat: Text.PlainText
-                  color: root.bar ? root.bar.foreground : Color.foreground
+                  color: root.themeForeground
                   opacity: 0.5
                   font.family: root.bar ? root.bar.fontFamily : Style.font.family
                   font.pixelSize: Style.font.caption
